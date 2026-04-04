@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapCut — AI YouTube Shorts Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-mark">▶</div>
+    Snap<span>Cut</span>
+  </a>
+  <div class="nav-right">
+    <span class="badge-ai">✦ AI POWERED</span>
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#tips" class="nav-link">Tips</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow"><span class="pulse-dot"></span> Powered by Claude AI + FFmpeg</div>
+  <h1 class="hero-title">Turn any YouTube video<br>into <em>viral Shorts</em></h1>
+  <p class="hero-sub">Paste a link. Pick your style. Get real downloadable 9:16 clips — AI-timed, auto-captioned, ready to post.</p>
+</section>
+
+<!-- MAIN APP -->
+<main class="app-wrap">
+
+  <!-- STEP 1: INPUT -->
+  <section class="card step-card" id="step-input">
+    <div class="step-label"><span class="step-num">1</span> Paste YouTube URL</div>
+    <div class="url-row">
+      <input type="text" id="url-input" class="url-field" placeholder="https://youtube.com/watch?v=..." autocomplete="off" />
+      <button class="btn-primary" id="fetch-btn" onclick="fetchInfo()">
+        <span class="btn-ico">⬇</span> Fetch Video
+      </button>
+    </div>
+    <div class="error-msg" id="url-error"></div>
+  </section>
+
+  <!-- STEP 2: VIDEO INFO + OPTIONS -->
+  <section class="card step-card hidden" id="step-options">
+    <div class="step-label"><span class="step-num">2</span> Video Preview &amp; Options</div>
+    <div class="info-grid">
+      <div class="thumb-col">
+        <div class="thumb-box">
+          <img id="thumb-img" src="" alt="thumbnail" />
+          <div class="thumb-overlay">
+            <a id="thumb-link" href="#" target="_blank" rel="noopener" class="play-btn" title="Watch on YouTube">▶</a>
+          </div>
+        </div>
+        <div class="vid-meta">
+          <div class="vm-title" id="vid-title">—</div>
+          <div class="vm-channel" id="vid-channel">—</div>
+          <div class="vm-stats">
+            <span id="vid-dur">—</span>
+            <span class="dot-sep">·</span>
+            <span id="vid-views">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-col">
+        <div class="opt-block">
+          <div class="opt-title">Short Duration</div>
+          <div class="chip-row" id="dur-chips">
+            <div class="chip" data-val="15" onclick="selectDur(this)">15s</div>
+            <div class="chip active" data-val="60" onclick="selectDur(this)">60s</div>
+            <div class="chip" data-val="30" onclick="selectDur(this)">30s</div>
+            <div class="chip" data-val="90" onclick="selectDur(this)">90s</div>
+            <div class="chip custom-chip" onclick="customDur()">Custom…</div>
+          </div>
+        </div>
+
+        <div class="opt-block">
+          <div class="opt-title">Content Style</div>
+          <div class="chip-row" id="style-chips">
+            <div class="chip active" data-val="Viral Hook" onclick="selectStyle(this)">🔥 Viral Hook</div>
+            <div class="chip" data-val="Educational" onclick="selectStyle(this)">📚 Educational</div>
+            <div class="chip" data-val="Funny" onclick="selectStyle(this)">😂 Funny</div>
+            <div class="chip" data-val="Insight" onclick="selectStyle(this)">💡 Key Insight</div>
+            <div class="chip" data-val="Drama" onclick="selectStyle(this)">🎭 Drama</div>
+            <div class="chip" data-val="Tutorial" onclick="selectStyle(this)">🛠 Tutorial</div>
+          </div>
+        </div>
+
+        <div class="opt-block">
+          <div class="opt-title">Number of Shorts</div>
+          <div class="chip-row" id="count-chips">
+            <div class="chip" data-val="2" onclick="selectCount(this)">2</div>
+            <div class="chip active" data-val="4" onclick="selectCount(this)">4</div>
+            <div class="chip" data-val="6" onclick="selectCount(this)">6</div>
+            <div class="chip" data-val="8" onclick="selectCount(this)">8</div>
+          </div>
+        </div>
+
+        <div class="opt-block">
+          <div class="opt-title">Output Quality</div>
+          <div class="chip-row" id="qual-chips">
+            <div class="chip" data-val="720" onclick="selectQual(this)">720p</div>
+            <div class="chip active" data-val="1080" onclick="selectQual(this)">1080p</div>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-full" id="analyze-btn" onclick="analyzeVideo()">
+          <span class="btn-ico">✦</span> Analyse &amp; Find Best Moments
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOADER -->
+  <div class="loader-wrap hidden" id="loader">
+    <div class="spinner"></div>
+    <div class="loader-text" id="loader-main">Analysing video…</div>
+    <div class="loader-sub" id="loader-sub">Claude is finding the best moments</div>
+    <div class="loader-progress">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- STEP 3: SEGMENTS -->
+  <section class="hidden" id="step-segments">
+    <div class="segments-header">
+      <div>
+        <div class="sec-eyebrow">✦ AI Suggestions</div>
+        <h2 class="sec-title">Your Shorts Plan</h2>
+      </div>
+      <button class="btn-outline" onclick="exportAllPlans()">⬇ Export All Plans</button>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="card timeline-card">
+      <div class="tl-label">Full Video Timeline</div>
+      <div class="tl-track" id="tl-track"></div>
+      <div class="tl-axis" id="tl-axis"></div>
+    </div>
+
+    <!-- SEGMENT CARDS -->
+    <div id="seg-list"></div>
+  </section>
+
+  <!-- STEP 4: HOW IT WORKS -->
+  <section id="how" class="how-section">
+    <div class="sec-eyebrow">How it works</div>
+    <h2 class="sec-title">Three steps to viral</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">🔗</div>
+        <div class="how-title">1. Paste URL</div>
+        <p class="how-desc">Drop any YouTube link — long videos, podcasts, tutorials, anything.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">🤖</div>
+        <div class="how-title">2. AI Picks Moments</div>
+        <p class="how-desc">Claude reads the video and finds the highest-impact segments for your chosen style.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">📱</div>
+        <div class="how-title">3. Download &amp; Post</div>
+        <p class="how-desc">Server clips and crops each segment to 9:16. Download and post directly to Shorts, Reels, or TikTok.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips" class="tips-section card">
+    <div class="tips-head">⚡ Pro Tips for Viral Shorts</div>
+    <div class="tips-grid">
+      <div class="tip-item">Hook viewers in the first 3 seconds — start mid-action or with a bold statement.</div>
+      <div class="tip-item">60s is the sweet spot: long enough for value, short enough to rewatch.</div>
+      <div class="tip-item">Add on-screen text for the first sentence — 85% of Shorts are watched muted.</div>
+      <div class="tip-item">Post 3–5 Shorts per video to maximise reach without extra filming.</div>
+      <div class="tip-item">Contradict or agree with a trend in your hook to trigger comment engagement.</div>
+      <div class="tip-item">Upload within 24h of trending events for maximum algorithmic boost.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- CLIP MODAL -->
+<div class="modal-overlay hidden" id="clip-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">Generating Clip…</div>
+    <div class="modal-sub" id="modal-sub">Downloading video segment</div>
+    <div class="modal-progress">
+      <div class="modal-bar" id="modal-bar" style="width:0%"></div>
+    </div>
+    <div class="modal-status" id="modal-status"></div>
+    <div class="modal-dl hidden" id="modal-dl">
+      <a class="btn-primary btn-full" id="dl-link" href="#" download>⬇ Download Short</a>
+      <p class="dl-note">9:16 vertical · MP4 · Ready to post</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>© 2025 SnapCut · AI-powered by Claude (Anthropic) · Video processing by FFmpeg · <strong>Personal/educational use only</strong></p>
+  <p style="margin-top:6px;font-size:11px;">Respect YouTube's Terms of Service. Do not redistribute copyrighted content without permission.</p>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
